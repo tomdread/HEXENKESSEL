@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+#pragma once
+/* Single-threaded freestanding std::atomic shim for wasm32 AudioWorklet builds. */
+namespace std {
+template <typename T>
+class atomic {
+    T val;
+public:
+    atomic() = default;
+    constexpr atomic(T v) : val(v) {}
+    atomic(const atomic &) = delete;
+    atomic &operator=(const atomic &) = delete;
+    T load() const { return val; }
+    void store(T v) { val = v; }
+    operator T() const { return val; }
+    T operator=(T v) { val = v; return v; }
+};
+}

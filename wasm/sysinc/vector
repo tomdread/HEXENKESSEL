@@ -1,0 +1,65 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+#pragma once
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Minimal freestanding std::vector for trivially copyable types (float, Engine::Logged). */
+namespace std {
+template <typename T>
+class vector {
+    T *ptr = nullptr;
+    size_t len = 0;
+    size_t cap = 0;
+public:
+    vector() = default;
+    ~vector() {
+        if (ptr) ::free(ptr);
+    }
+    vector(const vector &o) {
+        if (o.len > 0) {
+            ptr = static_cast<T *>(::malloc(o.len * sizeof(T)));
+            if (ptr) {
+                ::memcpy(ptr, o.ptr, o.len * sizeof(T));
+                len = cap = o.len;
+            }
+        }
+    }
+    vector &operator=(const vector &o) {
+        if (this == &o) return *this;
+        if (o.len > cap) {
+            if (ptr) ::free(ptr);
+            ptr = static_cast<T *>(::malloc(o.len * sizeof(T)));
+            cap = ptr ? o.len : 0;
+        }
+        len = (ptr && o.len <= cap) ? o.len : 0;
+        if (len > 0) ::memcpy(ptr, o.ptr, len * sizeof(T));
+        return *this;
+    }
+    void assign(size_t n, const T &val) {
+        if (n > cap) {
+            if (ptr) ::free(ptr);
+            ptr = static_cast<T *>(::malloc(n * sizeof(T)));
+            cap = ptr ? n : 0;
+        }
+        len = (ptr && n <= cap) ? n : 0;
+        for (size_t i = 0; i < len; ++i) ptr[i] = val;
+    }
+    void push_back(const T &val) {
+        if (len >= cap) {
+            size_t next = cap ? cap * 2 : 16;
+            T *np = static_cast<T *>(::realloc(ptr, next * sizeof(T)));
+            if (!np) return;
+            ptr = np;
+            cap = next;
+        }
+        ptr[len++] = val;
+    }
+    size_t size() const { return len; }
+    bool empty() const { return len == 0; }
+    T *data() { return ptr; }
+    const T *data() const { return ptr; }
+    T &operator[](size_t i) { return ptr[i]; }
+    const T &operator[](size_t i) const { return ptr[i]; }
+};
+}

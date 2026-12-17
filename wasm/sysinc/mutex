@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+#pragma once
+/* Single-threaded freestanding std::once_flag / std::call_once shim for wasm32 builds. */
+namespace std {
+struct once_flag {
+    bool done = false;
+    constexpr once_flag() = default;
+    once_flag(const once_flag &) = delete;
+    once_flag &operator=(const once_flag &) = delete;
+};
+template <typename Fn>
+void call_once(once_flag &flag, Fn &&fn) {
+    if (!flag.done) {
+        flag.done = true;
+        fn();
+    }
+}
+}

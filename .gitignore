@@ -3,3 +3,6 @@ build-*/
 *.wav
 .DS_Store
 *.pkg
+wasm/target/
+wasm/Cargo.lock
+
